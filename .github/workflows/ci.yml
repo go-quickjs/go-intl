@@ -37,7 +37,20 @@ jobs:
           fi
 
       - name: Run go vet
-        run: go vet ./...
+        run: |
+          go vet ./...
+          go vet -tags gointl_gzip ./...
+          go vet -tags gointl_slim ./...
+          go vet -tags gointl_nodata ./...
+
+      - name: Check build-tag variants
+        run: |
+          go test -count=1 -tags gointl_gzip -run 'TestPackFilesAreCurrent|TestEmbeddedPackIsCurrent|TestMissing' .
+          go test -count=1 -tags gointl_slim -run 'TestPackFilesAreCurrent|TestEmbeddedPackIsCurrent|TestSlimEmbeddedServices|TestMissing' .
+          go test -count=1 -tags gointl_slim -run 'TestNewWithoutZoneNamesData' ./date
+          go test -count=1 -tags gointl_slim ./temporal
+          go test -count=1 -tags gointl_nodata -run 'TestPackFilesAreCurrent|TestEmbeddedPackIsCurrent|TestNoDataExternalSource|TestMissing' .
+          go test -count=1 -tags gointl_nodata -run 'TestNewWithoutZoneNamesData' ./date
 
       - name: Check go.mod is tidy
         run: go mod tidy -diff
@@ -138,7 +151,7 @@ jobs:
       - name: Check the data is what the repository holds
         shell: bash
         run: |
-          changed=$(git status --porcelain -- data data.pack)
+          changed=$(git status --porcelain -- data data.pack data.pack.gz data_slim.pack.gz)
           if [ -n "$changed" ]; then
             echo "regen does not reproduce the committed data:"
             echo "$changed"

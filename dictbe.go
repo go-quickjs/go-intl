@@ -2,6 +2,7 @@ package intl
 
 import (
 	"encoding/binary"
+	"errors"
 	"fmt"
 	"sort"
 	"strings"
@@ -125,6 +126,9 @@ func loadBreakEngines(src Source, norm *Normalizer, compat Compat) (*breakEngine
 		}
 		b, err := src.Open(Marker("brkitr/"+name), DataLocale{})
 		if err != nil {
+			if errors.Is(err, ErrNotFound) {
+				return nil, nil
+			}
 			return nil, fmt.Errorf("intl: the %s dictionary: %w", name, err)
 		}
 		return decodeBreakDictionary(b)

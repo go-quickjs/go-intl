@@ -127,6 +127,16 @@ src := intl.NewFS(os.DirFS("/path/to/data"))
 nf, err := intl.NewNumberFormatFrom(src, loc, opts)
 ```
 
+Programs that want a smaller binary can choose what `Embedded` carries with
+opt-in build tags (the default build is unchanged):
+
+| Build tag | Embedded pack | Trade-off |
+|---|---|---|
+| *(default)* | `data.pack` (18.6 MB) | Read in place; no decompression, no package-level state |
+| `-tags gointl_gzip` | `data.pack.gz` (9.0 MB) | Lossless; decompressed once on first use |
+| `-tags gointl_slim` | `data_slim.pack.gz` (2.8 MB) | Compressed; omits zone display names (falls back to GMT offsets), `DisplayNames`, script break dictionaries (keeps UAX #29 rules), and per-locale collation tailorings (falls back to root UCA) |
+| `-tags gointl_nodata` | none | `Embedded` returns `ErrNotFound`; supply data through a `Source` (`NewFS`, `NewPack`) |
+
 Where ICU's data has nothing for a locale, ICU reads its default locale's,
 which is the host's, and so does go-intl: a source answers with the host's
 locale as ICU's default, or the one `intl.WithDefaultLocale` gives it. The
@@ -163,7 +173,7 @@ It downloads each source [SOURCES.md](SOURCES.md) pins into a cache -- the
 user cache directory's `go-intl-sources`, or the directory `-cache` or the
 `GO_INTL_SOURCES` environment variable names -- checks its sha256, runs
 every generator and repacks the embedded data; on a clean
-checkout it reproduces `data/` and `data.pack` byte for byte, and says so.
+checkout it reproduces `data/` and the embedded packs byte for byte, and says so.
 The first run fetches about 85 MB, which the cache keeps unpacked in about
 670 MB, and takes about a minute; later runs reuse the cache and take seconds.
 

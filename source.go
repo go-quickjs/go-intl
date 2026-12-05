@@ -1,7 +1,6 @@
 package intl
 
 import (
-	_ "embed"
 	"errors"
 	"fmt"
 	"io/fs"
@@ -168,15 +167,10 @@ type Source interface {
 	Open(m Marker, d DataLocale) ([]byte, error)
 }
 
-// The data directory is embedded packed into one file, data.pack, which
-// internal/packgen writes, so that it is read where it lies: an embed.FS
-// copies a file out on every read, and building a formatter reads a dozen.
-// go generate rebuilds it, and all the rest generated, from the pinned
-// sources (internal/regen).
+// go generate rebuilds data/, the embedded packs, and the chrome overlays
+// from the pinned upstream sources (internal/regen).
 //
 //go:generate go run ./internal/regen
-//go:embed data.pack
-var embeddedPack string
 
 // Embedded is the data built into this package. It is the default, so that the
 // simple path needs no setting up, and it is only a default: anything taking a
@@ -190,11 +184,11 @@ type EmbeddedSource struct{}
 
 // Open serves the embedded data.
 func (EmbeddedSource) Open(m Marker, d DataLocale) ([]byte, error) {
-	return packSource{embeddedPack}.Open(m, d)
+	return packSource{embeddedData()}.Open(m, d)
 }
 
 func (EmbeddedSource) readFile(name string) ([]byte, error) {
-	return packSource{embeddedPack}.readFile(name)
+	return packSource{embeddedData()}.readFile(name)
 }
 
 // packSource serves a pack in place.
