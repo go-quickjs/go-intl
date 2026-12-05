@@ -32,12 +32,18 @@ const (
 
 // Build packs every file under fsys, named by its slash-separated path.
 func Build(fsys fs.FS) ([]byte, error) {
+	return BuildFiltered(fsys, nil)
+}
+
+// BuildFiltered packs every file under fsys for which keep returns true (or
+// every file when keep is nil), named by its slash-separated path.
+func BuildFiltered(fsys fs.FS, keep func(path string) bool) ([]byte, error) {
 	var names []string
 	err := fs.WalkDir(fsys, ".", func(path string, d fs.DirEntry, err error) error {
 		if err != nil {
 			return err
 		}
-		if !d.IsDir() {
+		if !d.IsDir() && (keep == nil || keep(path)) {
 			names = append(names, path)
 		}
 		return nil
