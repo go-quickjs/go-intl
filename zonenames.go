@@ -1,11 +1,12 @@
 package intl
 
 import (
+	"errors"
 	"fmt"
-	"github.com/go-quickjs/go-intl/internal/blob"
 	"strings"
 	"time"
 
+	"github.com/go-quickjs/go-intl/internal/blob"
 	"github.com/go-quickjs/go-intl/internal/zonedata"
 )
 
@@ -77,22 +78,25 @@ func loadZoneNames(src Source, loc Locale) (*zoneNames, error) {
 	if fbErr == nil {
 		chain, regionChain = fb.ChainIn(treeZone, loc.Data()), fb.ChainIn(treeRegion, loc.Data())
 	}
+	var data *zonedata.Locale
 	pool, err := openShared(src, MarkerZoneNamesShared, zonedata.Version)
-	if err != nil {
-		return nil, err
-	}
-	data, from, err := firstZoneNames(src, pool, chain)
-	if err != nil {
-		return nil, err
-	}
-	if data != nil && regionChain != nil {
-		regions, regionsFrom, err := firstZoneNames(src, pool, regionChain)
+	if err == nil {
+		var from DataLocale
+		data, from, err = firstZoneNames(src, pool, chain)
 		if err != nil {
 			return nil, err
 		}
-		if regions != nil && regionsFrom != from {
-			data.TakeRegions(regions)
+		if data != nil && regionChain != nil {
+			regions, regionsFrom, err := firstZoneNames(src, pool, regionChain)
+			if err != nil {
+				return nil, err
+			}
+			if regions != nil && regionsFrom != from {
+				data.TakeRegions(regions)
+			}
 		}
+	} else if !errors.Is(err, ErrNotFound) {
+		return nil, err
 	}
 	if data == nil {
 		// Without names every zone is written as its offset, which is a worse
