@@ -119,17 +119,25 @@ func (e *Environment) TimeString(t float64) string {
 
 // UTCString is Date.prototype.toUTCString: "Fri, 25 Sep 2026 12:00:00 GMT".
 func UTCString(t float64) string {
+	var buf [40]byte
+	return string(AppendUTCString(buf[:0], t))
+}
+
+// AppendUTCString appends what UTCString writes to dst and returns the
+// extended slice, so that an engine can write the text into its own
+// string's room: "Invalid Date" for NaN. It is 29 bytes for a year from 0
+// to 9999, and at most 32.
+func AppendUTCString(dst []byte, t float64) []byte {
 	if math.IsNaN(t) {
-		return "Invalid Date"
+		return append(dst, "Invalid Date"...)
 	}
 	f := BreakDown(t)
-	var buf [40]byte
-	b := append(buf[:0], shortWeekdays[f.Weekday]...)
+	b := append(dst, shortWeekdays[f.Weekday]...)
 	b = append2(append(b, ", "...), f.Day)
 	b = append(append(b, ' '), shortMonths[f.Month]...)
 	b = appendYear(append(b, ' '), f.Year)
 	b = appendClock(append(b, ' '), f)
-	return string(append(b, " GMT"...))
+	return append(b, " GMT"...)
 }
 
 // ISOString is Date.prototype.toISOString: "2026-09-25T12:00:00.000Z",
