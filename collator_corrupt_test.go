@@ -4,6 +4,8 @@ import (
 	"fmt"
 	"math/rand"
 	"testing"
+
+	"github.com/go-quickjs/go-intl/internal/buildtag"
 )
 
 // corruptSource answers as base does, but for one data set, which it
@@ -27,6 +29,7 @@ func (s corruptSource) Open(m Marker, d DataLocale) ([]byte, error) {
 // the element arrays had been read without bounds checks, so that a value
 // pointing past them panicked in Compare (ISSUES.md DA-2).
 func TestCorruptCollationTables(t *testing.T) {
+	buildtag.NeedsFull(t, "collation tailorings")
 	words := []string{"", "a", "ab", "ch", "cz", "ä", "ä", "å", "aa", "각",
 		"가", "カー", "เก", "12", "١٥", "\U0001D7CF", "ß", "ss",
 		"İ", "Ǆ", "x̣́", "�", "\U00020000", "-", "a b", "്‍"}

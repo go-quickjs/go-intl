@@ -6,6 +6,8 @@ import (
 	"time"
 
 	intl "github.com/go-quickjs/go-intl"
+
+	"github.com/go-quickjs/go-intl/internal/buildtag"
 )
 
 // getTimezoneOffset counts the minutes and their fraction where an offset
@@ -15,6 +17,7 @@ import (
 // (intl.WholeMinuteOffset). An offset of whole minutes is the same either
 // way, and toString writes the minutes truncated in both.
 func TestWholeMinuteOffset(t *testing.T) {
+	buildtag.NeedsFull(t, "time zone names")
 	tz, err := intl.LoadTimeZone(intl.Embedded, "Africa/Abidjan")
 	if err != nil {
 		t.Fatal(err)

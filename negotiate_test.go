@@ -5,6 +5,8 @@ import (
 	"testing"
 
 	"github.com/go-quickjs/go-intl"
+
+	"github.com/go-quickjs/go-intl/internal/buildtag"
 )
 
 // ResolveLocale and SupportedLocales by lookup, with Node's answers: the
@@ -58,6 +60,7 @@ func TestLocaleMatcherResolve(t *testing.T) {
 // "no-NO-NY", ICU's legacy alias, is kept for matching but not listed,
 // since it is not a language tag.
 func TestLocaleMatcherLocales(t *testing.T) {
+	buildtag.NeedsFull(t, "collation tailorings")
 	for service, want := range map[intl.Service]int{
 		intl.ServiceDateTimeFormat: 969,
 		intl.ServiceNumberFormat:   961,

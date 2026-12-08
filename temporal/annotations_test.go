@@ -10,6 +10,8 @@ import (
 
 	intl "github.com/go-quickjs/go-intl"
 	"github.com/go-quickjs/go-intl/chrome"
+
+	"github.com/go-quickjs/go-intl/internal/buildtag"
 )
 
 // What each side of AnnotationLookahead makes of a string. An empty answer
@@ -57,6 +59,7 @@ func TestAnnotationLookahead(t *testing.T) {
 // Node, which reads annotations a character ahead, and in Chrome 158, the
 // first that does not, through every call that reads a string.
 func TestAnnotationRecordings(t *testing.T) {
+	buildtag.NeedsFull(t, "full data, which a Chrome profile is an overlay of")
 	const file = "temporal_annotations_node.txt.gz"
 	node := recordedLines(t, "", file)
 	edited := recordedLines(t, "158.0.8127.18", file)

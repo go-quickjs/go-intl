@@ -7,6 +7,8 @@ import (
 	"unicode/utf16"
 
 	intl "github.com/go-quickjs/go-intl"
+
+	"github.com/go-quickjs/go-intl/internal/buildtag"
 )
 
 // ICU opens its break-rule and collation trees for a break iterator's rules
@@ -18,6 +20,7 @@ import (
 // Greek's, which end one at a ";", and lists Korean's collations for Akan
 // in a Chrome running in Korean, but sorts Akan as the root does.
 func TestNoDefaultForRulesAndTailorings(t *testing.T) {
+	buildtag.NeedsFull(t, "collation tailorings")
 	locale := func(tag string) intl.Locale {
 		l, err := intl.ParseLocale(tag)
 		if err != nil {

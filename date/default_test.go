@@ -5,11 +5,14 @@ import (
 	"time"
 
 	intl "github.com/go-quickjs/go-intl"
+
+	"github.com/go-quickjs/go-intl/internal/buildtag"
 )
 
 // Where nothing names the locale, Date names a zone in ICU's default
 // locale, the source's: what a Chrome running in Korean writes.
 func TestZoneNamedInTheDefaultLocale(t *testing.T) {
+	buildtag.NeedsFull(t, "time zone names")
 	ko, err := intl.ParseLocale("ko-KR")
 	if err != nil {
 		t.Fatal(err)

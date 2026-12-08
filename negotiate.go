@@ -86,19 +86,9 @@ func NewLocaleMatcher(src Source, service Service) (*LocaleMatcher, error) {
 	if err != nil {
 		return nil, fmt.Errorf("intl: the available locales: %w", err)
 	}
-	// The index is sorted, so the list's first tag follows the keys that
-	// sort before the list's.
-	prefix := list + " "
-	first := sort.Search(index.Len(), func(i int) bool {
-		k, _ := index.At(i)
-		return string(k) >= prefix
-	})
-	if first == index.Len() {
-		return nil, fmt.Errorf("intl: no available locales for %s", service)
-	}
-	if k, _ := index.At(first); !strings.HasPrefix(string(k), prefix) {
-		return nil, fmt.Errorf("intl: no available locales for %s", service)
-	}
+	// A service whose data has no locale of its own, as the collation tree
+	// of only a root has none, is available in none: a request resolves to
+	// the default locale, as ECMA-402's LookupMatcher has it.
 	return &LocaleMatcher{service: service, list: list, available: index}, nil
 }
 

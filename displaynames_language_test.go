@@ -4,6 +4,8 @@ import (
 	"testing"
 
 	intl "github.com/go-quickjs/go-intl"
+
+	"github.com/go-quickjs/go-intl/internal/buildtag"
 )
 
 // A language is named as ICU's LocaleDisplayNamesImpl::localeDisplayName
@@ -14,6 +16,7 @@ import (
 // the parts with no name: "ca-ES-valencia" was "Catalan (Spain)". Node's
 // answers (ISSUES.md NF-16).
 func TestLanguageDisplayNames(t *testing.T) {
+	buildtag.NeedsFull(t, "names of languages, regions and scripts")
 	standard := intl.DisplayNamesOptions{Kind: intl.DisplayLanguage, LanguageDisplay: intl.LanguageStandard}
 	none := intl.DisplayNamesOptions{Kind: intl.DisplayLanguage, Fallback: intl.FallbackNone}
 	dialect := intl.DisplayNamesOptions{Kind: intl.DisplayLanguage}

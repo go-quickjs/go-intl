@@ -5,6 +5,8 @@ import (
 	"time"
 
 	intl "github.com/go-quickjs/go-intl"
+
+	"github.com/go-quickjs/go-intl/internal/buildtag"
 )
 
 // A time style is made afresh by the pattern generator, from "jmmss" and its
@@ -15,6 +17,7 @@ import (
 // -u-hc-h23 its full style "7時05分09秒 協定世界時". Node's answers (ISSUES.md
 // DT-1).
 func TestTimeStyleAfresh(t *testing.T) {
+	buildtag.NeedsFull(t, "time zone names")
 	d := time.Date(2024, 7, 13, 7, 5, 9, 0, time.UTC)
 	for _, c := range []struct {
 		tag  string

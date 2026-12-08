@@ -7,12 +7,15 @@ import (
 	"runtime/debug"
 	"testing"
 	"time"
+
+	"github.com/go-quickjs/go-intl/internal/buildtag"
 )
 
 // Corrupt break rules, sets and dictionaries are refused when the
 // segmenter is built, or break text somehow, but never panic or loop
 // (ISSUES.md DA-4).
 func TestCorruptSegmenterData(t *testing.T) {
+	buildtag.NeedsFull(t, "break dictionaries")
 	texts := []string{
 		"Hello, world. How are you? 123.45 e-mail@example.com",
 		"สวัสดีครับ ภาษาไทย",

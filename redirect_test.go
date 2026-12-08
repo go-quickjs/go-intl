@@ -5,6 +5,8 @@ import (
 	"time"
 
 	"github.com/go-quickjs/go-intl"
+
+	"github.com/go-quickjs/go-intl/internal/buildtag"
 )
 
 // A locale ICU opens another bundle for is written from that bundle, per
@@ -14,6 +16,7 @@ import (
 // currency trees having no bundle of their own for it. The answers are
 // Node's.
 func TestICURedirects(t *testing.T) {
+	buildtag.NeedsFull(t, "names of languages, regions and scripts")
 	for _, c := range []struct {
 		tag                             string
 		region, number, unit, cur, date string

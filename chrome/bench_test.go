@@ -4,6 +4,8 @@ import (
 	"testing"
 
 	intl "github.com/go-quickjs/go-intl"
+
+	"github.com/go-quickjs/go-intl/internal/buildtag"
 )
 
 // What a profile costs: finding it, and building each service over its
@@ -36,6 +38,7 @@ func profileSources(tb testing.TB) []struct {
 }
 
 func BenchmarkForVersion(b *testing.B) {
+	buildtag.NeedsFull(b, "full data, which a Chrome profile is an overlay of")
 	for _, v := range []string{"157", "150", "142"} {
 		b.Run(v, func(b *testing.B) {
 			b.ReportAllocs()
@@ -49,6 +52,7 @@ func BenchmarkForVersion(b *testing.B) {
 }
 
 func BenchmarkProfileServices(b *testing.B) {
+	buildtag.NeedsFull(b, "full data, which a Chrome profile is an overlay of")
 	loc, err := intl.ParseLocale("en")
 	if err != nil {
 		b.Fatal(err)

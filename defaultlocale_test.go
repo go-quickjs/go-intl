@@ -6,11 +6,14 @@ import (
 
 	intl "github.com/go-quickjs/go-intl"
 	"github.com/go-quickjs/go-intl/chrome"
+
+	"github.com/go-quickjs/go-intl/internal/buildtag"
 )
 
 // A source's default locale is the host's, unless WithDefaultLocale gives
 // it another, which an overlay over it, or beneath it, keeps.
 func TestDefaultLocale(t *testing.T) {
+	buildtag.NeedsFull(t, "full data, which a Chrome profile is an overlay of")
 	ko, err := intl.ParseLocale("ko-KR")
 	if err != nil {
 		t.Fatal(err)
@@ -45,6 +48,7 @@ func TestDefaultLocale(t *testing.T) {
 // shared pools and all, through any number of overlays: Chrome 142's data is
 // nine overlays deep.
 func TestWithDefaultLocaleReadsTheData(t *testing.T) {
+	buildtag.NeedsFull(t, "time zone names")
 	ko, err := intl.ParseLocale("ko-KR")
 	if err != nil {
 		t.Fatal(err)

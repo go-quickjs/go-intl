@@ -6,6 +6,8 @@ import (
 	"unicode/utf16"
 
 	intl "github.com/go-quickjs/go-intl"
+
+	"github.com/go-quickjs/go-intl/internal/buildtag"
 )
 
 // TestSegmenterContainingMatchesNode replays
@@ -14,6 +16,7 @@ import (
 // before it and one past it, offsets inside a surrogate pair among them,
 // in every granularity (ISSUES.md TE-1).
 func TestSegmenterContainingMatchesNode(t *testing.T) {
+	buildtag.NeedsFull(t, "break dictionaries")
 	replay(t, "testdata/segmenter_containing_node.txt.gz", func(t *testing.T, r recording) {
 		h := r.host(t)
 		segmenters := map[string]*intl.Segmenter{}

@@ -10,6 +10,8 @@ import (
 	"time"
 
 	intl "github.com/go-quickjs/go-intl"
+
+	"github.com/go-quickjs/go-intl/internal/buildtag"
 )
 
 // dateTimeGaps are cases the expectations hold go-intl to that it does not
@@ -44,6 +46,7 @@ func dateTimeGap(who, tag string, opts map[string]any) (string, bool) {
 // Node writes under a spread of styles and field sets, in two zones and two
 // seasons. The expectations are written by testdata/datetime_node.js.
 func TestDateTimeFormatMatchesNode(t *testing.T) {
+	buildtag.NeedsFull(t, "time zone names")
 	testDateTimeAgainstNode(t, "testdata/datetime_node.txt.gz")
 }
 
@@ -51,6 +54,7 @@ func TestDateTimeFormatMatchesNode(t *testing.T) {
 // every timeZoneName style, to Node's, in a handful of locales. The
 // expectations are written by testdata/datetime_zones_node.js.
 func TestDateTimeZonesMatchNode(t *testing.T) {
+	buildtag.NeedsFull(t, "time zone names")
 	testDateTimeAgainstNode(t, "testdata/datetime_zones_node.txt.gz")
 }
 
@@ -73,6 +77,7 @@ func TestDateTimeCalendarsInEveryLocaleMatchNode(t *testing.T) {
 // the six timeZoneName styles to Node, in every locale. The expectations are
 // written by testdata/datetime_features_node.js.
 func TestDateTimeFeaturesMatchNode(t *testing.T) {
+	buildtag.NeedsFull(t, "time zone names")
 	testDateTimeAgainstNode(t, "testdata/datetime_features_node.txt.gz")
 }
 

@@ -36,9 +36,9 @@ go-quickjs, so consuming it never forces a toolchain upgrade.
 ## Generated files
 
 Do not edit generated files by hand. Everything under `data/`, and
-`data.pack` and `data.pack.zst`, is written by a generator under
-`internal/<name>gen/`, and `chrome/data/` and `chrome/packs.go` by
-`internal/chromegen`.
+`data.pack`, `data.pack.zst` and `data.slim.pack.zst`, is written by a
+generator under `internal/<name>gen/`, and `chrome/data/` and
+`chrome/packs.go` by `internal/chromegen`.
 
 Regenerate all of it in one step, from the repository root:
 
@@ -68,8 +68,10 @@ way.
 
 The package embeds `data.pack`, the data directory packed into one file so
 it is read in place, or with `-tags gointl_zstd` `data.pack.zst`, the same
-compressed; `-tags gointl_nodata` embeds neither. After running a generator
-on its own, repack, which writes both; a test fails until you do:
+compressed, or with `-tags gointl_zstd_slim` `data.slim.pack.zst`, less of
+it (`internal/slimgen`); `-tags gointl_nodata` embeds none. After running a
+generator on its own, repack, which writes the first two; the slim data is
+regen's to make. A test fails until you do:
 
 ```sh
 go run ./internal/packgen

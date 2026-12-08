@@ -27,14 +27,20 @@
 // A request for a locale the Chrome has no data for at all resolves to its
 // language as well, which a host makes with an intl.LocaleMatcher given it
 // as the default. The recordings were all made in en-US.
+//
+// A profile is an overlay of the intl package's full data, and a build
+// that embeds less of it (-tags gointl_zstd_slim) or none
+// (-tags gointl_nodata) has none to give: ForVersion says so.
 package chrome
 
 import (
+	"errors"
 	"fmt"
 	"strconv"
 	"strings"
 
 	intl "github.com/go-quickjs/go-intl"
+	"github.com/go-quickjs/go-intl/internal/buildtag"
 )
 
 // A Profile is one Chrome's Intl.
@@ -52,6 +58,9 @@ type Profile struct {
 // "155.0.8059.84", or the start of one, "155" or "155.0.8059", which names
 // the newest version known that it starts.
 func ForVersion(version string) (Profile, error) {
+	if !buildtag.Full {
+		return Profile{}, errors.New("chrome: a profile is an overlay of the full data, which this build does not embed")
+	}
 	// versions.txt is read where it lies, a line at a time: the version,
 	// the ICU pin and the overlay, separated by spaces.
 	var found [3]string

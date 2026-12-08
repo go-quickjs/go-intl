@@ -4,6 +4,10 @@
 //
 //	go run ./internal/profilegen -tree <sources dir> -sources <icu4c-78.3-sources.tgz> -out <overlay.pack> [-work <dir>]
 //
+// With -seed=false it writes no overlay: each pool is made afresh, and the
+// data set the generators write in the working directory's data/ is the
+// product, whole, as internal/slimgen packs it.
+//
 // The tree is ICU's data sources as icusrc.OpenArchive reads a directory:
 // the sources at data/, and the data filter the build applies at
 // filter.json. Every generator that reads the sources runs over it, into
@@ -96,19 +100,20 @@ func main() {
 	ucd := flag.String("ucd", "", "the Unicode Character Database 17.0.0's directory, for segmentgen")
 	work := flag.String("work", "", "the working directory (default: a temporary one, removed after)")
 	against := flag.String("against", "data", "the data the overlay is of, the intl package's or what another run made")
+	seed := flag.Bool("seed", true, "seed each pool with the package's own and write the overlay; false makes the data afresh in -work, with no -out")
 	flag.Parse()
-	if *tree == "" || *out == "" || *sources == "" || *export == "" || *dat == "" || *ucd == "" || flag.NArg() != 0 {
+	if *tree == "" || (*out == "") == *seed || !*seed && *work == "" || *sources == "" || *export == "" || *dat == "" || *ucd == "" || flag.NArg() != 0 {
 		fmt.Fprintln(os.Stderr, "usage: go run ./internal/profilegen -tree <sources dir> -dat <icudtl.dat> -sources <icu4c-78.3-sources.tgz> -export <icu4x-icuexportdata-78.3.zip> -ucd <ucd-17.0.0 dir> -out <overlay.pack> [-work <dir>]")
 		os.Exit(2)
 	}
 	inputs := map[string]string{"{tree}": *tree, "{dat}": *dat, "{sources}": *sources, "{export}": *export, "{ucd}": *ucd}
-	if err := run(inputs, *against, *out, *work); err != nil {
+	if err := run(inputs, *against, *out, *work, *seed); err != nil {
 		fmt.Fprintln(os.Stderr, "profilegen:", err)
 		os.Exit(1)
 	}
 }
 
-func run(inputs map[string]string, against, out, work string) error {
+func run(inputs map[string]string, against, out, work string, seed bool) error {
 	if b, err := os.ReadFile("go.mod"); err != nil || !bytes.HasPrefix(b, []byte("module github.com/go-quickjs/go-intl\n")) {
 		return errors.New("run from go-intl's repository root")
 	}
@@ -154,7 +159,7 @@ func run(inputs map[string]string, against, out, work string) error {
 	}
 	for _, s := range steps {
 		var args []string
-		if s.pool != "" {
+		if s.pool != "" && seed {
 			args = append(args, "-seed", filepath.Join(base, s.pool))
 		}
 		for _, a := range s.args {
@@ -168,6 +173,9 @@ func run(inputs map[string]string, against, out, work string) error {
 		}
 	}
 
+	if !seed {
+		return nil
+	}
 	files, removed, err := overlay(base, filepath.Join(work, "data"))
 	if err != nil {
 		return err

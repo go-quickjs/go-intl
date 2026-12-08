@@ -9,10 +9,13 @@ import (
 
 	intl "github.com/go-quickjs/go-intl"
 	"github.com/go-quickjs/go-intl/chrome"
+
+	"github.com/go-quickjs/go-intl/internal/buildtag"
 )
 
 // A version is found whole or by its start, the newest it starts.
 func TestForVersion(t *testing.T) {
+	buildtag.NeedsFull(t, "full data, which a Chrome profile is an overlay of")
 	for _, c := range []struct{ asked, version string }{
 		{"155.0.8059.84", "155.0.8059.84"},
 		{"155", "155.0.8059.86"},
@@ -44,6 +47,7 @@ func TestForVersion(t *testing.T) {
 // Each Chrome answers Node's divergences but those it answers as the
 // standard does, and its own, from the version each began in.
 func TestCompat(t *testing.T) {
+	buildtag.NeedsFull(t, "full data, which a Chrome profile is an overlay of")
 	for _, c := range []struct {
 		version  string
 		has, not intl.Compat
@@ -73,6 +77,7 @@ func TestCompat(t *testing.T) {
 // 157 took part way through and 158 began on: the versions before it do not
 // know it.
 func TestWindowsZones(t *testing.T) {
+	buildtag.NeedsFull(t, "full data, which a Chrome profile is an overlay of")
 	const alberta = "Alberta Standard Time\t001\tAmerica/Edmonton\n"
 	for _, c := range []struct {
 		version string
@@ -104,6 +109,7 @@ func TestWindowsZones(t *testing.T) {
 // letters, and its Khmer engine reads its own dictionary with its own
 // thresholds (KhmerCombining).
 func TestSegmenterProfiles(t *testing.T) {
+	buildtag.NeedsFull(t, "full data, which a Chrome profile is an overlay of")
 	for _, c := range []struct {
 		version, text, want string
 	}{
@@ -136,6 +142,7 @@ func TestSegmenterProfiles(t *testing.T) {
 // What each profile's data says, as its Chrome writes it
 // (testdata/chrome).
 func TestProfiles(t *testing.T) {
+	buildtag.NeedsFull(t, "full data, which a Chrome profile is an overlay of")
 	when := time.UnixMilli(1704467045000) // 2024-01-05T15:04:05Z
 	for _, c := range []struct {
 		version, tag string

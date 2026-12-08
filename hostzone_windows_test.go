@@ -7,6 +7,8 @@ import (
 	"time"
 
 	intl "github.com/go-quickjs/go-intl"
+
+	"github.com/go-quickjs/go-intl/internal/buildtag"
 )
 
 // On Windows, where ICU does not read TZ, Node sets ICU's default zone from
@@ -46,6 +48,7 @@ func TestHostTimeZoneFromTZ(t *testing.T) {
 // other way round for TZ=GMT, and named TZ=GMT+00 "GMT+00:00". Node 26's
 // answers, run with TZ set (ISSUES.md TZ-1, TZ-2).
 func TestHostTimeZoneGMT(t *testing.T) {
+	buildtag.NeedsFull(t, "time zone names")
 	en, err := intl.ParseLocale("en")
 	if err != nil {
 		t.Fatal(err)

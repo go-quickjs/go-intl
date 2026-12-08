@@ -6,6 +6,8 @@ import (
 
 	intl "github.com/go-quickjs/go-intl"
 	"github.com/go-quickjs/go-intl/chrome"
+
+	"github.com/go-quickjs/go-intl/internal/buildtag"
 )
 
 // A Chrome answers as ICU does with its language as ICU's default locale,
@@ -19,6 +21,7 @@ import (
 // with a LocaleMatcher). Each answer is what a Chrome for Testing build
 // of the version, started in the language, wrote.
 func TestDefaultLocaleProfiles(t *testing.T) {
+	buildtag.NeedsFull(t, "full data, which a Chrome profile is an overlay of")
 	when := time.UnixMilli(1704467045000)
 	for _, c := range []struct {
 		version, language, locale, what, want string

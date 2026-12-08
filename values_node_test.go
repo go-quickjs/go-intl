@@ -7,11 +7,14 @@ import (
 	"testing"
 
 	"github.com/go-quickjs/go-intl"
+
+	"github.com/go-quickjs/go-intl/internal/buildtag"
 )
 
 // TestSupportedValuesMatchNode compares every list Intl.supportedValuesOf
 // answers with to Node's, order included: testdata/values_node.js.
 func TestSupportedValuesMatchNode(t *testing.T) {
+	buildtag.NeedsFull(t, "collation tailorings")
 	b, err := os.ReadFile("testdata/values_node.json")
 	if err != nil {
 		t.Fatal(err)

@@ -4,6 +4,8 @@ import (
 	"testing"
 
 	"github.com/go-quickjs/go-intl/chrome"
+
+	"github.com/go-quickjs/go-intl/internal/buildtag"
 )
 
 // TestChromeZoneUpdates replays the lines of testdata/temporal_node.js
@@ -12,6 +14,7 @@ import (
 // Brazil's clocks went back in 1966 at midnight on 1 March, not at 23:00
 // the day before. Temporal's recordings are otherwise Node's to replay.
 func TestChromeZoneUpdates(t *testing.T) {
+	buildtag.NeedsFull(t, "full data, which a Chrome profile is an overlay of")
 	const file = "temporal_node.txt.gz"
 	versions := []string{"158.0.8127.107", "159.0.8154.33"}
 	older, newer := recordedLines(t, versions[0], file), recordedLines(t, versions[1], file)

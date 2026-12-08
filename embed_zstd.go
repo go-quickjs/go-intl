@@ -1,4 +1,4 @@
-//go:build gointl_zstd && !gointl_nodata
+//go:build gointl_zstd && !gointl_zstd_slim && !gointl_nodata
 
 package intl
 

@@ -5,6 +5,8 @@ import (
 	"testing"
 
 	intl "github.com/go-quickjs/go-intl"
+
+	"github.com/go-quickjs/go-intl/internal/buildtag"
 )
 
 // depthOf is how many overlays a Chrome's data is laid over the intl
@@ -32,6 +34,7 @@ func depthOf(t *testing.T, version string) int {
 // they lie: what it allocates is each layer's source, the pack and the
 // overlay over it, and nothing for the hundreds of versions it reads past.
 func TestForVersionAllocs(t *testing.T) {
+	buildtag.NeedsFull(t, "full data, which a Chrome profile is an overlay of")
 	for _, v := range []string{"157", "150", "142"} {
 		depth := depthOf(t, v)
 		allocs := testing.AllocsPerRun(20, func() {
@@ -50,6 +53,7 @@ func TestForVersionAllocs(t *testing.T) {
 // extended over its base's, at most two allocations a layer. A lookup that
 // allocated, by file or by layer, would pass that at once.
 func TestProfileServiceAllocs(t *testing.T) {
+	buildtag.NeedsFull(t, "full data, which a Chrome profile is an overlay of")
 	loc, err := intl.ParseLocale("en")
 	if err != nil {
 		t.Fatal(err)

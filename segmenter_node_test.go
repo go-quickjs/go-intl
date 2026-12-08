@@ -6,6 +6,8 @@ import (
 	"testing"
 
 	intl "github.com/go-quickjs/go-intl"
+
+	"github.com/go-quickjs/go-intl/internal/buildtag"
 )
 
 // TestSegmenterMatchesNode replays testdata/segmenter_node.js: sentences in
@@ -13,6 +15,7 @@ import (
 // granularity in locales whose rules differ, and each segment's
 // word-likeness.
 func TestSegmenterMatchesNode(t *testing.T) {
+	buildtag.NeedsFull(t, "break dictionaries")
 	replay(t, "testdata/segmenter_node.txt.gz", func(t *testing.T, r recording) {
 		h := r.host(t)
 		segmenters := map[string]*intl.Segmenter{}

@@ -14,6 +14,8 @@ import (
 	"time"
 
 	intl "github.com/go-quickjs/go-intl"
+
+	"github.com/go-quickjs/go-intl/internal/buildtag"
 )
 
 // TestDateTimeTemporalMatchesNode holds the writing of Temporal values to
@@ -25,6 +27,7 @@ import (
 // the value's calendar, asks PlainInstant for the instant a plain value is
 // written as, and asks ForTemporal for the kind's formatter.
 func TestDateTimeTemporalMatchesNode(t *testing.T) {
+	buildtag.NeedsFull(t, "time zone names")
 	f, err := os.Open("testdata/datetime_temporal_node.txt.gz")
 	if err != nil {
 		t.Fatal(err)

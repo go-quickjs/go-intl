@@ -257,6 +257,7 @@ build is unchanged by the choice:
 |---|---:|---:|
 | default | `data.pack`, 17.7 MiB | 19.9 MiB |
 | `-tags gointl_zstd` | `data.pack.zst`, 7.7 MiB | 10.3 MiB |
+| `-tags gointl_zstd_slim` | `data.slim.pack.zst`, 2.6 MiB | 5.2 MiB |
 | `-tags gointl_nodata` | nothing | 2.2 MiB |
 
 `gointl_zstd` embeds the same pack compressed with zstd, which inflates
@@ -272,9 +273,34 @@ reads it, would keep no state but pay the inflating every time a formatter
 is built. `gointl_nodata` embeds no data, and is for a program that
 supplies its own through `NewFS` or `NewPack`.
 
-The answers are the same in all three: a lossy build, leaving out data a
-service needs, would make what a program answers depend on how it was
-built, which nothing that imports it can see.
+`gointl_zstd_slim` embeds less, compressed as `gointl_zstd` does: the
+data made from the same sources through a data filter that keeps only the
+root bundles of ICU's zone, language, region and collation trees, and
+leaves the root's break dictionaries out (`internal/slimgen`). It answers
+as ICU does without those bundles: a zone by its offset, "GMT+1"; a
+language, region or script by its code; every locale's order as the
+root's; and Thai, Lao, Khmer, Burmese, Chinese and Japanese text broken
+into words by the rules alone. Everything else is the full build's,
+because the slim data is made, not cut: it is the generators' output over
+filtered sources, as a Chrome profile's is, and so answers as the code the
+Chrome profiles are held to answers over a browser's filtered data.
+
+Its answers depend on how a program is built, which nothing that imports
+go-intl can see, so the slim build is the binary's choice to make, not a
+library's. The chrome package refuses it: a profile is an overlay of the
+full data. And it is tested without a recording of its own, since no ICU
+build at hand leaves out what it does:
+
+- data.slim.pack.zst is held, file by file, to the full data: every file is
+  the full data's, byte for byte, but those the filter leaves out and those
+  that list or hold what it leaves out (`slim_test.go`). What reads only
+  the rest -- numbers, dates but for zones' names, plurals, lists, relative
+  times, units, Temporal, normalization -- answers as the full build does,
+  which the recordings hold to Node and Chrome.
+- What it leaves out is answered as ICU answers without it, and that is
+  tested value by value.
+- The whole suite runs over it (`-tags gointl_zstd_slim`), and the tests of
+  what it leaves out say so and are skipped (`internal/buildtag`).
 
 ## Non-goals
 

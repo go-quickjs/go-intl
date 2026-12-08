@@ -107,6 +107,25 @@ func count(pack string) (int, bool) {
 	return n, true
 }
 
+// Names lists a pack's files, in the order they sort, and false for what
+// is not a pack.
+func Names(pack string) ([]string, bool) {
+	n, ok := count(pack)
+	if !ok {
+		return nil, false
+	}
+	names := make([]string, 0, n)
+	for i := 0; i < n; i++ {
+		at := headerSize + recordSize*i
+		start, end := int(u32(pack, at)), int(u32(pack, at+4))
+		if start < 0 || start > end || end > len(pack) {
+			return nil, false
+		}
+		names = append(names, pack[start:end])
+	}
+	return names, true
+}
+
 // Find returns a file's bounds in a pack: where its data starts and ends.
 // It reads the pack where it lies and allocates nothing.
 func Find(pack string, name string) (start, end int, ok bool) {

@@ -11,6 +11,8 @@ import (
 	"strconv"
 	"strings"
 	"testing"
+
+	"github.com/go-quickjs/go-intl/internal/buildtag"
 )
 
 // The collation gaps: what go-intl does not do, each with the reason, so that
@@ -22,6 +24,7 @@ var collatorGaps = map[string]string{}
 // collation type, to the order Node puts a word list in. The expectations are
 // written by testdata/collator_node.js.
 func TestCollatorMatchesNode(t *testing.T) {
+	buildtag.NeedsFull(t, "collation tailorings")
 	f, err := os.Open(filepath.FromSlash("testdata/collator_node.txt.gz"))
 	if err != nil {
 		t.Fatal(err)

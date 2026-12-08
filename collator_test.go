@@ -4,11 +4,14 @@ import (
 	"testing"
 
 	intl "github.com/go-quickjs/go-intl"
+
+	"github.com/go-quickjs/go-intl/internal/buildtag"
 )
 
 // Each case is one comparison with Node's answer, chosen for a behavior that
 // was wrong once or is easy to get wrong.
 func TestCollatorCompare(t *testing.T) {
+	buildtag.NeedsFull(t, "collation tailorings")
 	tests := []struct {
 		name   string
 		locale string
@@ -95,6 +98,7 @@ func TestCollatorCompare(t *testing.T) {
 }
 
 func TestCollatorResolvedOptions(t *testing.T) {
+	buildtag.NeedsFull(t, "collation tailorings")
 	tests := []struct {
 		locale    string
 		opts      intl.CollatorOptions
@@ -167,6 +171,7 @@ func (s withoutMarker) Open(m intl.Marker, d intl.DataLocale) ([]byte, error) {
 // collation along the collation tree's own pairs, which only such a source
 // reads.
 func TestCollatorWithoutICUIndex(t *testing.T) {
+	buildtag.NeedsFull(t, "collation tailorings")
 	src := withoutMarker{intl.Embedded, "icutree-coll"}
 	for _, tc := range []struct {
 		locale string

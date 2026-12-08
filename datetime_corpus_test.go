@@ -10,9 +10,12 @@ import (
 
 	intl "github.com/go-quickjs/go-intl"
 	"github.com/go-quickjs/go-intl/internal/corpus"
+
+	"github.com/go-quickjs/go-intl/internal/buildtag"
 )
 
 func TestDateTimeFormatMatchesICU(t *testing.T) {
+	buildtag.NeedsFull(t, "time zone names")
 	f, err := corpus.Load(filepath.FromSlash("testdata/intl_golden.txt"))
 	if err != nil {
 		t.Fatalf("loading the golden file: %v", err)

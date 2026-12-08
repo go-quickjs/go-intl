@@ -4,11 +4,14 @@ import (
 	"testing"
 
 	intl "github.com/go-quickjs/go-intl"
+
+	"github.com/go-quickjs/go-intl/internal/buildtag"
 )
 
 // The corpus asks only in English and only for the long style, so these go
 // where it does not. The expectations are node's.
 func TestDisplayNamesBeyondTheCorpus(t *testing.T) {
+	buildtag.NeedsFull(t, "names of languages, regions and scripts")
 	for _, c := range []struct {
 		loc, kind, code string
 		style           intl.DisplayStyle
@@ -68,6 +71,7 @@ func TestDisplayNamesBeyondTheCorpus(t *testing.T) {
 // The code has to be one CLDR really has no name for. ZZ looks like one and is
 // not: it is "Unknown Region", which is a name.
 func TestDisplayNamesFallback(t *testing.T) {
+	buildtag.NeedsFull(t, "names of languages, regions and scripts")
 	loc, err := intl.ParseLocale("en")
 	if err != nil {
 		t.Fatal(err)

@@ -6,6 +6,8 @@ import (
 	"unicode/utf16"
 
 	intl "github.com/go-quickjs/go-intl"
+
+	"github.com/go-quickjs/go-intl/internal/buildtag"
 )
 
 // TestKhmerCombining pins when the Khmer dictionary engine joins a run that
@@ -14,6 +16,7 @@ import (
 // to one of fewer than 10, which keeps the run of marks after the second
 // word here in it. Thai, Lao and Burmese are left as ICU has them.
 func TestKhmerCombining(t *testing.T) {
+	buildtag.NeedsFull(t, "break dictionaries")
 	for _, c := range []struct {
 		compat intl.Compat
 		text   string

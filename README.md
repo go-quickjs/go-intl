@@ -123,10 +123,14 @@ For a smaller binary, build with `-tags gointl_zstd`, which embeds the data
 compressed, 7.7 MiB where it is otherwise 17.7. It costs the first use: the
 first service built over `Embedded` waits while the whole pack is inflated,
 some 30 to 50 ms, and the inflated pack then takes 17.7 MiB of the heap for
-the life of the process, where the default build reads it in place. Or
-build with `-tags gointl_nodata`, which embeds none and leaves the data to
-`NewFS` or `NewPack`. The answers are the same in all three;
-[DESIGN.md](DESIGN.md#data-layout) weighs them.
+the life of the process, where the default build reads it in place. With
+`-tags gointl_zstd_slim` it embeds less, 2.6 MiB, compressed the same way:
+the names of time zones, languages, regions and scripts, the collation
+tailorings and the break dictionaries are left out, and answered as ICU
+answers without them -- a zone as "GMT+1", a language by its code, every
+locale sorting as the root does. Or build with `-tags gointl_nodata`, which
+embeds none and leaves the data to `NewFS` or `NewPack`. Only the slim build
+changes an answer; [DESIGN.md](DESIGN.md#data-layout) weighs them.
 
 Every constructor has a `...From` variant that takes a `Source`, so a program
 can supply the data from a directory, or carry only the locales it needs:

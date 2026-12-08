@@ -5,6 +5,8 @@ import (
 	"testing"
 
 	intl "github.com/go-quickjs/go-intl"
+
+	"github.com/go-quickjs/go-intl/internal/buildtag"
 )
 
 // Every overlay fits the data it is laid over: each pool it extends was
@@ -14,6 +16,7 @@ import (
 // without the chrome package's (regen -chrome=false), after a change that
 // adds a part to a pool, fails here rather than in a host.
 func TestEveryOverlayFits(t *testing.T) {
+	buildtag.NeedsFull(t, "full data, which a Chrome profile is an overlay of")
 	loc, err := intl.ParseLocale("de")
 	if err != nil {
 		t.Fatal(err)

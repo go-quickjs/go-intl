@@ -6,6 +6,8 @@ import (
 	"time"
 
 	intl "github.com/go-quickjs/go-intl"
+
+	"github.com/go-quickjs/go-intl/internal/buildtag"
 )
 
 // TestSegmentingScales pins that breaking a long run of Thai or Japanese into
@@ -13,6 +15,7 @@ import (
 // to the text: the dictionary's breaks were walked from the first for each
 // break, and the boundaries from the first for each offset.
 func TestSegmentingScales(t *testing.T) {
+	buildtag.NeedsFull(t, "break dictionaries")
 	for _, c := range []struct{ locale, unit string }{
 		{"th", "สวัสดีครับ"}, {"ja", "日本語の文章です"},
 	} {

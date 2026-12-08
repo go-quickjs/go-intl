@@ -5,6 +5,8 @@ import (
 	"time"
 
 	intl "github.com/go-quickjs/go-intl"
+
+	"github.com/go-quickjs/go-intl/internal/buildtag"
 )
 
 // A time style for a locale whose -u-hc keyword hour12 or hourCycle
@@ -14,6 +16,7 @@ import (
 // turns it to twelve hours with its two digits (HourCycleStyles). Node's
 // are its answers.
 func TestHourCycleStyles(t *testing.T) {
+	buildtag.NeedsFull(t, "time zone names")
 	d := time.Date(1886, 5, 1, 14, 12, 47, 0, time.UTC)
 	yes, no := true, false
 	for _, c := range []struct {

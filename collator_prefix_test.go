@@ -4,6 +4,8 @@ import (
 	"testing"
 
 	intl "github.com/go-quickjs/go-intl"
+
+	"github.com/go-quickjs/go-intl/internal/buildtag"
 )
 
 // Two strings that share a prefix: Standard compares the whole strings, as
@@ -13,6 +15,7 @@ import (
 // NodeICU answers are Node's, which 7,065,792 pairs of strings sharing a
 // prefix, over 29 locales and 8 option sets, all match (ISSUES.md RU-1).
 func TestIdenticalPrefix(t *testing.T) {
+	buildtag.NeedsFull(t, "collation tailorings")
 	yes := true
 	for _, c := range []struct {
 		tag       string

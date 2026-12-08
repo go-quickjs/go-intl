@@ -5,12 +5,15 @@ import (
 	"time"
 
 	intl "github.com/go-quickjs/go-intl"
+
+	"github.com/go-quickjs/go-intl/internal/buildtag"
 )
 
 // An offset is a time zone in ECMA-402. It is reported as "+05:30" however it
 // was written, minus zero as plus, and written as its offset -- except zero,
 // which ICU makes the zone "GMT" and so names as Greenwich Mean Time.
 func TestOffsetTimeZones(t *testing.T) {
+	buildtag.NeedsFull(t, "time zone names")
 	when := time.UnixMilli(1704467045000)
 	for _, c := range []struct {
 		zone, resolved string

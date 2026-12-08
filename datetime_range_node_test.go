@@ -10,6 +10,8 @@ import (
 	"time"
 
 	intl "github.com/go-quickjs/go-intl"
+
+	"github.com/go-quickjs/go-intl/internal/buildtag"
 )
 
 // TestDateTimeRangeMatchesNode holds formatRange and formatRangeToParts to
@@ -17,6 +19,7 @@ import (
 // differ in each field in turn. The expectations are written by
 // testdata/datetime_range_node.js.
 func TestDateTimeRangeMatchesNode(t *testing.T) {
+	buildtag.NeedsFull(t, "time zone names")
 	replay(t, "testdata/datetime_range_node.txt.gz", func(t *testing.T, r recording) {
 		h := r.host(t)
 

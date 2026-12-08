@@ -8,14 +8,15 @@
 // cache for it.
 //
 // It downloads each source SOURCES.md pins into a cache, checks its sha256,
-// runs every generator with the arguments it takes, and repacks data.pack.
-// A source already in the cache with the right checksum is not downloaded
-// again. It then rebuilds the chrome package's data, chrome/data and
-// chrome/packs.go, with chromegen, which fetches each Chrome's ICU sources
-// into the same cache and checks them against their git ids. Run from the
-// repository root; on a clean checkout it reproduces data/, data.pack and
-// the chrome package's data byte for byte, which it reports at the end
-// where git is at hand.
+// runs every generator with the arguments it takes, repacks data.pack and
+// data.pack.zst, and makes data.slim.pack.zst from the same sources with
+// slimgen. A source already in the cache with the right checksum is not
+// downloaded again. It then rebuilds the chrome package's data, chrome/data
+// and chrome/packs.go, with chromegen, which fetches each Chrome's ICU
+// sources into the same cache and checks them against their git ids. Run
+// from the repository root; on a clean checkout it reproduces data/, the
+// three packs and the chrome package's data byte for byte, which it reports
+// at the end where git is at hand.
 //
 // Flags:
 //
@@ -29,9 +30,10 @@
 // The generators that read nothing but what is vendored beside them
 // (localegen, normgen) run too, so the whole of data/ is
 // rebuilt. zonegen reads data/dates, which dategen writes, and so runs after
-// it; packgen runs after them all. The rest write files of their own and run
-// in parallel. chromegen runs last: an overlay is what differs from the
-// intl package's data, which must be current.
+// it; packgen runs after them all, and slimgen after it, as the slim data
+// takes what no filter changes from data/. The rest write files of their
+// own and run in parallel. chromegen runs last: an overlay is what differs
+// from the intl package's data, which must be current.
 package main
 
 import (
@@ -170,8 +172,13 @@ func run(cache string, parallel int, chrome bool) error {
 	if err := goRun("packgen"); err != nil {
 		return err
 	}
+	// The slim data is made from the same sources through its filter, and
+	// takes the package's data, which it keeps the most of, as it stands.
+	if err := goRun("slimgen", "-cache", cache); err != nil {
+		return err
+	}
 	fmt.Printf("data regenerated in %s\n", time.Since(start).Round(time.Second))
-	paths := []string{"data", "data.pack", "data.pack.zst"}
+	paths := []string{"data", "data.pack", "data.pack.zst", "data.slim.pack.zst"}
 	if chrome {
 		if err := goRunFor(chromegenTimeout, "chromegen", "-cache", cache); err != nil {
 			return err

@@ -10,6 +10,8 @@ import (
 	"unicode/utf16"
 
 	intl "github.com/go-quickjs/go-intl"
+
+	"github.com/go-quickjs/go-intl/internal/buildtag"
 )
 
 // TestVariantMatchesNode replays testdata/variant_node.js: every service
@@ -17,6 +19,7 @@ import (
 // locale is resolved as a host resolves it, among the service's available
 // locales, then built as Node builds it.
 func TestVariantMatchesNode(t *testing.T) {
+	buildtag.NeedsFull(t, "collation tailorings")
 	replay(t, "testdata/variant_node.txt.gz", func(t *testing.T, r recording) {
 		def := r.language
 		matchers := map[string]*intl.LocaleMatcher{}

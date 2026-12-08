@@ -8,11 +8,14 @@ import (
 	"testing"
 
 	"github.com/go-quickjs/go-intl"
+
+	"github.com/go-quickjs/go-intl/internal/buildtag"
 )
 
 // TestLocaleInfoMatchesNode replays testdata/localeinfo_node.js: what
 // Intl.Locale says of 690 locales, part by part.
 func TestLocaleInfoMatchesNode(t *testing.T) {
+	buildtag.NeedsFull(t, "collation tailorings")
 	replay(t, "testdata/localeinfo_node.txt.gz", func(t *testing.T, r recording) {
 		info, err := intl.NewLocaleInfo(r.src, intl.LocaleInfoOptions{Compat: r.compatFor(intl.NodeICU)})
 		if err != nil {

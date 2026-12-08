@@ -39,7 +39,7 @@ jobs:
       - name: Run go vet
         shell: bash
         run: |
-          for tags in "" gointl_zstd gointl_nodata "gointl_zstd gointl_nodata"; do
+          for tags in "" gointl_zstd gointl_zstd_slim gointl_nodata "gointl_zstd gointl_zstd_slim" "gointl_zstd_slim gointl_nodata"; do
             go vet -tags "$tags" ./...
           done
 
@@ -93,7 +93,7 @@ jobs:
   builds:
     # The smaller builds: the compressed pack answers as the default does,
     # every recording replayed over it, and no data is no data.
-    name: Test (gointl_zstd, gointl_nodata)
+    name: Test (gointl_zstd, gointl_zstd_slim, gointl_nodata)
     runs-on: ubuntu-latest
     timeout-minutes: 30
     steps:
@@ -108,6 +108,11 @@ jobs:
 
       - name: Run tests with the compressed pack
         run: go test -count=1 -tags gointl_zstd ./...
+
+      # What needs the names, tailorings and dictionaries the slim data
+      # leaves out is skipped, and the rest answers as the full data does.
+      - name: Run tests with the slim data
+        run: go test -count=1 -tags gointl_zstd_slim ./...
 
       - name: Run tests with no data
         run: go test -count=1 -tags gointl_nodata -run '^(TestNoEmbeddedData|TestEmpty)$' . ./internal/datapack
@@ -164,7 +169,7 @@ jobs:
       - name: Check the data is what the repository holds
         shell: bash
         run: |
-          changed=$(git status --porcelain -- data data.pack data.pack.zst)
+          changed=$(git status --porcelain -- data data.pack data.pack.zst data.slim.pack.zst)
           if [ -n "$changed" ]; then
             echo "regen does not reproduce the committed data:"
             echo "$changed"

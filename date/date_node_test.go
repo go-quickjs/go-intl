@@ -15,6 +15,8 @@ import (
 
 	intl "github.com/go-quickjs/go-intl"
 	"github.com/go-quickjs/go-intl/chrome"
+
+	"github.com/go-quickjs/go-intl/internal/buildtag"
 )
 
 // TestDateMatchesNode replays testdata/date_node.js: toString,
@@ -31,6 +33,7 @@ import (
 // is Node's: the names a Chrome asked for at its own now are those of the
 // same metazones. One in another language keeps the Chrome's own clock.
 func TestDateMatchesNode(t *testing.T) {
+	buildtag.NeedsFull(t, "time zone names")
 	lines := recordingLines(t, readGzipped(t, "../testdata/date_node.txt.gz"))
 	// The header has the clock and the locale the zone names were asked
 	// for at (V8 asks ICU for a zone's names once, at the current time).

@@ -184,7 +184,12 @@ type Source interface {
 // inflates the whole of it, some 30 to 50 ms that the first service built
 // over it waits, and any built at the same time; the inflated data then
 // takes 17.7 MiB of the heap for the life of the process. With
-// -tags gointl_nodata it has no data, and finds nothing.
+// -tags gointl_zstd_slim it is less of the data, built in compressed, for a
+// binary about 14 MiB smaller: the names of time zones, languages, regions
+// and scripts, the collation tailorings and the break dictionaries are left
+// out, and answered as ICU answers without them. Its first read inflates
+// it as gointl_zstd's does, in some 15 ms, and it then takes 6.5 MiB of the
+// heap. With -tags gointl_nodata it has no data, and finds nothing.
 var Embedded EmbeddedSource
 
 // EmbeddedSource is Embedded's type, the data built into the package. Its

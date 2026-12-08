@@ -1,0 +1,15 @@
+{
+  "featureFilters": {
+    "zone_tree": {"includelist": ["root"]},
+    "lang_tree": {"includelist": ["root"]},
+    "region_tree": {"includelist": ["root"]},
+    "coll_tree": {"includelist": ["root"]}
+  },
+  "resourceFilters": [
+    {
+      "categories": ["brkitr_tree"],
+      "files": {"includelist": ["root"]},
+      "rules": ["-/dictionaries"]
+    }
+  ]
+}

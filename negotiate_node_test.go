@@ -10,12 +10,15 @@ import (
 	"testing"
 
 	"github.com/go-quickjs/go-intl"
+
+	"github.com/go-quickjs/go-intl/internal/buildtag"
 )
 
 // TestAvailableLocalesMatchNode replays testdata/available_node.js: for every
 // name ICU has a bundle for, cut short and without its script, whether each
 // service resolves it as itself.
 func TestAvailableLocalesMatchNode(t *testing.T) {
+	buildtag.NeedsFull(t, "collation tailorings")
 	f, err := os.Open("testdata/available_node.txt.gz")
 	if err != nil {
 		t.Fatal(err)

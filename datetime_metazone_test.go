@@ -5,6 +5,8 @@ import (
 	"time"
 
 	intl "github.com/go-quickjs/go-intl"
+
+	"github.com/go-quickjs/go-intl/internal/buildtag"
 )
 
 // ICU puts no zone in a metazone before 1970 or after 9999-12-31 23:59, the
@@ -12,6 +14,7 @@ import (
 // specific name there falls back to the offset and a generic one to the
 // place. Node's answers.
 func TestMetazoneBounds(t *testing.T) {
+	buildtag.NeedsFull(t, "time zone names")
 	styles := []intl.ZoneStyle{intl.ZoneShort, intl.ZoneLong, intl.ZoneShortGeneric, intl.ZoneLongGeneric}
 	for _, c := range []struct {
 		zone string

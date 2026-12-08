@@ -5,6 +5,8 @@ import (
 	"time"
 
 	intl "github.com/go-quickjs/go-intl"
+
+	"github.com/go-quickjs/go-intl/internal/buildtag"
 )
 
 // The names ICU's TimeZoneFormat gives zones, in the cases go-intl once got
@@ -14,6 +16,7 @@ import (
 // Standard Time"); and a locale ICU keeps no zone bundle for, which falls
 // back by ICU's resource rules rather than CLDR's.
 func TestZoneNamesAsICU(t *testing.T) {
+	buildtag.NeedsFull(t, "time zone names")
 	winter := time.UnixMilli(1704467045000)
 	for _, c := range []struct {
 		tag, zone string
@@ -87,6 +90,7 @@ func TestDayPeriodNoon(t *testing.T) {
 // Western European metazone from 2026-09-20; the data archive's 2026a has
 // it in none. The answers are Node's.
 func TestCasablancaMetazone2026c(t *testing.T) {
+	buildtag.NeedsFull(t, "time zone names")
 	loc, err := intl.ParseLocale("en")
 	if err != nil {
 		t.Fatal(err)
@@ -117,6 +121,7 @@ func TestCasablancaMetazone2026c(t *testing.T) {
 // year, which is standard time, and the zone's metazone then has no name
 // for it. The expectations are Node 26's.
 func TestDublinSeasonsFromICU(t *testing.T) {
+	buildtag.NeedsFull(t, "time zone names")
 	loc, err := intl.ParseLocale("en")
 	if err != nil {
 		t.Fatal(err)
@@ -184,6 +189,7 @@ func TestZoneResolvedAsICUCanonical(t *testing.T) {
 // as Node writes them, and resolve as UTC with ZoneIdentifiers; the other
 // links to Etc/GMT keep Greenwich's.
 func TestUTCAliasNames(t *testing.T) {
+	buildtag.NeedsFull(t, "time zone names")
 	loc, _ := intl.ParseLocale("en")
 	for zone, want := range map[string]string{
 		"GMT": "Coordinated Universal Time", "Etc/GMT": "Coordinated Universal Time",

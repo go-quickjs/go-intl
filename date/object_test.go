@@ -4,6 +4,8 @@ import (
 	"testing"
 
 	intl "github.com/go-quickjs/go-intl"
+
+	"github.com/go-quickjs/go-intl/internal/buildtag"
 )
 
 func elAaiun(t *testing.T) *Environment {
@@ -56,6 +58,7 @@ func TestCacheAnswersAsNodeAcrossShortSegment(t *testing.T) {
 // JSDate does: in Node, after the two Dates above, the second's getHours()
 // is 1, read when it was made, though toString then writes 02:00:00.
 func TestDateKeepsLocalFields(t *testing.T) {
+	buildtag.NeedsFull(t, "time zone names")
 	const at = 198291600000
 	e := elAaiun(t)
 	e.NewDate(at - 1)
