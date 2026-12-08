@@ -58,39 +58,8 @@ func TestAnnotationLookahead(t *testing.T) {
 // first that does not, through every call that reads a string.
 func TestAnnotationRecordings(t *testing.T) {
 	const file = "temporal_annotations_node.txt.gz"
-	b, err := os.ReadFile("../testdata/" + file)
-	if err != nil {
-		t.Fatal(err)
-	}
-	node := strings.Split(string(gunzip(t, b)), "\n")
-	b, err = os.ReadFile("../testdata/chrome/158.0.8127.18/" + file + ".delta.gz")
-	if err != nil {
-		t.Fatal(err)
-	}
-	var delta struct {
-		Edits [][2]json.RawMessage `json:"edits"`
-	}
-	if err := json.Unmarshal(gunzip(t, b), &delta); err != nil {
-		t.Fatal(err)
-	}
-	var edited []string
-	at := 0
-	for _, e := range delta.Edits {
-		var op string
-		json.Unmarshal(e[0], &op)
-		if op == "+" {
-			var added []string
-			json.Unmarshal(e[1], &added)
-			edited = append(edited, added...)
-			continue
-		}
-		var n int
-		json.Unmarshal(e[1], &n)
-		if op == "=" {
-			edited = append(edited, node[at:at+n]...)
-		}
-		at += n
-	}
+	node := recordedLines(t, "", file)
+	edited := recordedLines(t, "158.0.8127.18", file)
 	p, err := chrome.ForVersion("158.0.8127.18")
 	if err != nil {
 		t.Fatal(err)
@@ -124,6 +93,50 @@ func TestAnnotationRecordings(t *testing.T) {
 			}
 		})
 	}
+}
+
+// recordedLines are the lines of a recording in testdata: Node's, or with
+// a version, that Chrome's, made from Node's and the edits Chrome's differs
+// by (testdata/chrome/delta.js).
+func recordedLines(t *testing.T, version, file string) []string {
+	t.Helper()
+	b, err := os.ReadFile("../testdata/" + file)
+	if err != nil {
+		t.Fatal(err)
+	}
+	node := strings.Split(string(gunzip(t, b)), "\n")
+	if version == "" {
+		return node
+	}
+	b, err = os.ReadFile("../testdata/chrome/" + version + "/" + file + ".delta.gz")
+	if err != nil {
+		t.Fatal(err)
+	}
+	var delta struct {
+		Edits [][2]json.RawMessage `json:"edits"`
+	}
+	if err := json.Unmarshal(gunzip(t, b), &delta); err != nil {
+		t.Fatal(err)
+	}
+	var edited []string
+	at := 0
+	for _, e := range delta.Edits {
+		var op string
+		json.Unmarshal(e[0], &op)
+		if op == "+" {
+			var added []string
+			json.Unmarshal(e[1], &added)
+			edited = append(edited, added...)
+			continue
+		}
+		var n int
+		json.Unmarshal(e[1], &n)
+		if op == "=" {
+			edited = append(edited, node[at:at+n]...)
+		}
+		at += n
+	}
+	return edited
 }
 
 func gunzip(t *testing.T, b []byte) []byte {

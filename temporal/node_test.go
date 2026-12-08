@@ -247,8 +247,11 @@ type harness struct {
 	compat intl.Compat
 }
 
-func newHarness() (*harness, error) {
-	d, err := LoadData(intl.Embedded)
+func newHarness() (*harness, error) { return newHarnessFrom(intl.Embedded) }
+
+// newHarnessFrom is a harness over that data, a Chrome profile's.
+func newHarnessFrom(src intl.Source) (*harness, error) {
+	d, err := LoadData(src)
 	if err != nil {
 		return nil, err
 	}
