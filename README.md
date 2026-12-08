@@ -119,6 +119,15 @@ rather than decoding tables, so building one is cheap -- in English a
 in about 6 µs. There is no cache to warm up, because there is nothing to
 cache.
 
+For a smaller binary, build with `-tags gointl_zstd`, which embeds the data
+compressed, 7.7 MiB where it is otherwise 17.7. It costs the first use: the
+first service built over `Embedded` waits while the whole pack is inflated,
+some 30 to 50 ms, and the inflated pack then takes 17.7 MiB of the heap for
+the life of the process, where the default build reads it in place. Or
+build with `-tags gointl_nodata`, which embeds none and leaves the data to
+`NewFS` or `NewPack`. The answers are the same in all three;
+[DESIGN.md](DESIGN.md#data-layout) weighs them.
+
 Every constructor has a `...From` variant that takes a `Source`, so a program
 can supply the data from a directory, or carry only the locales it needs:
 

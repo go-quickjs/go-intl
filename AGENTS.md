@@ -36,8 +36,9 @@ go-quickjs, so consuming it never forces a toolchain upgrade.
 ## Generated files
 
 Do not edit generated files by hand. Everything under `data/`, and
-`data.pack`, is written by a generator under `internal/<name>gen/`, and
-`chrome/data/` and `chrome/packs.go` by `internal/chromegen`.
+`data.pack` and `data.pack.zst`, is written by a generator under
+`internal/<name>gen/`, and `chrome/data/` and `chrome/packs.go` by
+`internal/chromegen`.
 
 Regenerate all of it in one step, from the repository root:
 
@@ -66,8 +67,9 @@ at any point leaves the data it found. A generator writes nothing any other
 way.
 
 The package embeds `data.pack`, the data directory packed into one file so
-it is read in place. After running a generator on its own, repack; a test
-fails until you do:
+it is read in place, or with `-tags gointl_zstd` `data.pack.zst`, the same
+compressed; `-tags gointl_nodata` embeds neither. After running a generator
+on its own, repack, which writes both; a test fails until you do:
 
 ```sh
 go run ./internal/packgen

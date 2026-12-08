@@ -1,10 +1,11 @@
 // Command packgen packs the data directory into data.pack, which is what
-// the intl package embeds (see internal/datapack).
+// the intl package embeds (see internal/datapack), and data.pack.zst, the
+// same compressed, which the gointl_zstd build embeds (internal/zpack).
 //
 //	go run ./internal/packgen
 //
 // Run it after any generator that writes under data/. A test fails while
-// data.pack does not match the directory.
+// either does not match the directory.
 package main
 
 import (
@@ -16,6 +17,7 @@ import (
 
 	"github.com/go-quickjs/go-intl/internal/datapack"
 	"github.com/go-quickjs/go-intl/internal/writeset"
+	"github.com/go-quickjs/go-intl/internal/zpack"
 )
 
 func main() {
@@ -35,9 +37,17 @@ func main() {
 		fmt.Fprintln(os.Stderr, "packgen:", err)
 		os.Exit(1)
 	}
-	if err := writeset.WriteFile("data.pack", pack); err != nil {
+	z, err := zpack.Encode(pack)
+	if err != nil {
 		fmt.Fprintln(os.Stderr, "packgen:", err)
 		os.Exit(1)
 	}
-	fmt.Fprintf(os.Stderr, "packgen: %d bytes\n", len(pack))
+	set := writeset.New()
+	set.File("data.pack", pack)
+	set.File("data.pack.zst", z)
+	if err := set.Commit(); err != nil {
+		fmt.Fprintln(os.Stderr, "packgen:", err)
+		os.Exit(1)
+	}
+	fmt.Fprintf(os.Stderr, "packgen: %d bytes, %d compressed\n", len(pack), len(z))
 }

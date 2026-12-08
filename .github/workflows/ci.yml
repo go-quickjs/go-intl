@@ -37,7 +37,11 @@ jobs:
           fi
 
       - name: Run go vet
-        run: go vet ./...
+        shell: bash
+        run: |
+          for tags in "" gointl_zstd gointl_nodata "gointl_zstd gointl_nodata"; do
+            go vet -tags "$tags" ./...
+          done
 
       - name: Check go.mod is tidy
         run: go mod tidy -diff
@@ -85,6 +89,28 @@ jobs:
 
       - name: Run tests
         run: go test -count=1 ./...
+
+  builds:
+    # The smaller builds: the compressed pack answers as the default does,
+    # every recording replayed over it, and no data is no data.
+    name: Test (gointl_zstd, gointl_nodata)
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Go
+        uses: actions/setup-go@v5
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Run tests with the compressed pack
+        run: go test -count=1 -tags gointl_zstd ./...
+
+      - name: Run tests with no data
+        run: go test -count=1 -tags gointl_nodata -run '^(TestNoEmbeddedData|TestEmpty)$' . ./internal/datapack
 
   i386:
     # 32 bits, where a count or an offset read from the data can overflow
@@ -138,7 +164,7 @@ jobs:
       - name: Check the data is what the repository holds
         shell: bash
         run: |
-          changed=$(git status --porcelain -- data data.pack)
+          changed=$(git status --porcelain -- data data.pack data.pack.zst)
           if [ -n "$changed" ]; then
             echo "regen does not reproduce the committed data:"
             echo "$changed"

@@ -1,7 +1,6 @@
 package intl
 
 import (
-	_ "embed"
 	"errors"
 	"fmt"
 	"io/fs"
@@ -168,19 +167,24 @@ type Source interface {
 	Open(m Marker, d DataLocale) ([]byte, error)
 }
 
-// The data directory is embedded packed into one file, data.pack, which
-// internal/packgen writes, so that it is read where it lies: an embed.FS
-// copies a file out on every read, and building a formatter reads a dozen.
-// go generate rebuilds it, and all the rest generated, from the pinned
-// sources (internal/regen).
+// go generate rebuilds the embedded data, and all the rest generated, from
+// the pinned sources (internal/regen). Which pack is embedded is the
+// build's: data.pack by default (embed_pack.go), data.pack.zst with
+// -tags gointl_zstd, and none with -tags gointl_nodata.
 //
 //go:generate go run ./internal/regen
-//go:embed data.pack
-var embeddedPack string
 
 // Embedded is the data built into this package. It is the default, so that the
 // simple path needs no setting up, and it is only a default: anything taking a
 // Source can be given another.
+//
+// How it is built in is the build's choice. By default it is read in place
+// and costs nothing to start. With -tags gointl_zstd it is built in
+// compressed, for a binary about 10 MiB smaller, and the first read of it
+// inflates the whole of it, some 30 to 50 ms that the first service built
+// over it waits, and any built at the same time; the inflated data then
+// takes 17.7 MiB of the heap for the life of the process. With
+// -tags gointl_nodata it has no data, and finds nothing.
 var Embedded EmbeddedSource
 
 // EmbeddedSource is Embedded's type, the data built into the package. Its
@@ -190,11 +194,19 @@ type EmbeddedSource struct{}
 
 // Open serves the embedded data.
 func (EmbeddedSource) Open(m Marker, d DataLocale) ([]byte, error) {
-	return packSource{embeddedPack}.Open(m, d)
+	pack, err := embedded()
+	if err != nil {
+		return nil, err
+	}
+	return packSource{pack}.Open(m, d)
 }
 
 func (EmbeddedSource) readFile(name string) ([]byte, error) {
-	return packSource{embeddedPack}.readFile(name)
+	pack, err := embedded()
+	if err != nil {
+		return nil, err
+	}
+	return packSource{pack}.readFile(name)
 }
 
 // packSource serves a pack in place.

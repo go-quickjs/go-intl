@@ -24,6 +24,9 @@ import (
 // Version is the layout's version.
 const Version = 1
 
+// Empty is the pack of no files.
+const Empty = magic + string(rune(Version)) + "\x00\x00\x00\x00"
+
 const (
 	magic      = "IPAK"
 	headerSize = len(magic) + 1 + 4

@@ -171,7 +171,7 @@ func run(cache string, parallel int, chrome bool) error {
 		return err
 	}
 	fmt.Printf("data regenerated in %s\n", time.Since(start).Round(time.Second))
-	paths := []string{"data", "data.pack"}
+	paths := []string{"data", "data.pack", "data.pack.zst"}
 	if chrome {
 		if err := goRunFor(chromegenTimeout, "chromegen", "-cache", cache); err != nil {
 			return err

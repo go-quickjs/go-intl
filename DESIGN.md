@@ -248,9 +248,33 @@ that every table is read where it lies and nothing is inflated or cached:
   lie rather than decoded (`blob.Index`, `blob.Table`).
 
 105 MB of generated files became 18.7 MB embedded, and building a formatter
-costs microseconds (`load_bench_test.go`). Compressing per marker would take
-it to about 5 MB at 1-10 ms a marker and a dependency on `klauspost/compress`;
-that was declined to keep go-intl free of dependencies, and can be reopened.
+costs microseconds (`load_bench_test.go`).
+
+A binary that must be smaller chooses so when it is built, and the default
+build is unchanged by the choice:
+
+| Build | Embedded | A binary formatting a number |
+|---|---:|---:|
+| default | `data.pack`, 17.7 MiB | 19.9 MiB |
+| `-tags gointl_zstd` | `data.pack.zst`, 7.7 MiB | 10.3 MiB |
+| `-tags gointl_nodata` | nothing | 2.2 MiB |
+
+`gointl_zstd` embeds the same pack compressed with zstd, which inflates
+the whole of it in some tens of milliseconds the first time `Embedded` is
+read, and holds it for the life of the process: the one data go-intl keeps
+at package level, and the price of the smaller binary. zstd because it is
+both smaller than gzip and four times as fast to inflate (7.7 MiB in 31 ms
+against 8.6 MiB in 127 ms), through `klauspost/compress`, go-intl's one
+dependency, which only `internal/zpack` and the build that asks for it
+import; until the standard library has a zstd of its own, when that file
+changes. Compressing each file of the pack apart, inflated as a service
+reads it, would keep no state but pay the inflating every time a formatter
+is built. `gointl_nodata` embeds no data, and is for a program that
+supplies its own through `NewFS` or `NewPack`.
+
+The answers are the same in all three: a lossy build, leaving out data a
+service needs, would make what a program answers depend on how it was
+built, which nothing that imports it can see.
 
 ## Non-goals
 
