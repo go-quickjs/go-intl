@@ -100,23 +100,15 @@ type tree struct {
 	periods map[string][]datedata.PeriodRule
 }
 
-// readTree reads it. The ICU version is the sources' misc/icuver.txt.
+// readTree reads it.
 func readTree(icu *icusrc.Locales) (*tree, error) {
 	supplemental, err := icu.Misc("supplementalData")
 	if err != nil {
 		return nil, err
 	}
-	version, err := icu.Misc("icuver")
+	_, major, err := icu.ICUVersion()
 	if err != nil {
 		return nil, err
-	}
-	v := version.Get("ICUVersion")
-	if v == nil {
-		return nil, fmt.Errorf("icuver.txt names no ICUVersion")
-	}
-	major, err := strconv.Atoi(strings.Split(v.Value, ".")[0])
-	if err != nil {
-		return nil, fmt.Errorf("icuver.txt: the ICU version %q", v.Value)
 	}
 	// An ICU before 78 reckons the ISO 8601 calendar as the Gregorian one,
 	// eras and all; ICU 78's has its own, whose eras need their rules.

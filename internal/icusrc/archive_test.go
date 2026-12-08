@@ -26,8 +26,10 @@ func TestFilteredTree(t *testing.T) {
 	write("data/locales/dsb.txt", `dsb{ NumberElements{ default{"latn"} } }`)
 	write("data/locales/LOCALE_DEPS.json", `{"parents": {}}`)
 	write("data/misc/supplementalData.txt", `supplementalData{ calendarData{ x{"y"} } currencyData{ z{"w"} } }`)
+	write("data/misc/icuver.txt", `icuver:table(nofallback){ DataVersion{"78.2.0.0"} ICUVersion{"78.2.0.0"} }`)
 	write("filter.json", `{
   "localeFilter": {"filterType": "language", "includelist": ["en", "ne"]},
+  "featureFilters": {"misc": {"excludelist": ["icuver"]}},
   "resourceFilters": [
     {"categories": ["locales_tree"], "rules": ["-/NumberElements/minimalPairs"]},
     {"categories": ["locales_tree"], "files": {"includelist": ["ne"]}, "rules": ["-/*", "+/%%Parent"]},
@@ -62,5 +64,13 @@ func TestFilteredTree(t *testing.T) {
 	}
 	if supp.Get("currencyData") != nil || supp.Get("calendarData", "x") == nil {
 		t.Error("supplementalData not filtered as its rules say")
+	}
+	// The ICU the sources are of is read though the filter leaves its file
+	// out, as Chrome's does from 159.
+	if _, err := c.Misc("icuver"); err == nil {
+		t.Error("icuver read though the filter leaves it out")
+	}
+	if v, major, err := c.ICUVersion(); err != nil || v != "78.2.0.0" || major != 78 {
+		t.Errorf("ICUVersion = %q, %d, %v", v, major, err)
 	}
 }

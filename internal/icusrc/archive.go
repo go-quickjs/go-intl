@@ -10,6 +10,7 @@ import (
 	"path"
 	"path/filepath"
 	"sort"
+	"strconv"
 	"strings"
 
 	"github.com/go-quickjs/go-intl/internal/icufilter"
@@ -173,6 +174,30 @@ func (a *Archive) readRaw(name string) ([]byte, error) {
 	}
 	defer rc.Close()
 	return io.ReadAll(rc)
+}
+
+// ICUVersion is the ICU the sources are of, misc/icuver.txt's ICUVersion,
+// "78.2", and its major version. It is read whatever the filter says of the
+// file, which Chrome's leaves out from 159: it says which sources these
+// are, not what their data holds.
+func (a *Archive) ICUVersion() (string, int, error) {
+	b, err := a.readRaw("data/misc/icuver.txt")
+	if err != nil {
+		return "", 0, err
+	}
+	n, err := icutxt.Parse(string(b))
+	if err != nil {
+		return "", 0, fmt.Errorf("icuver.txt: %w", err)
+	}
+	v := n.Get("ICUVersion")
+	if v == nil {
+		return "", 0, fmt.Errorf("icuver.txt names no ICUVersion")
+	}
+	major, err := strconv.Atoi(strings.Split(v.Value, ".")[0])
+	if err != nil {
+		return "", 0, fmt.Errorf("icuver.txt: the ICU version %q", v.Value)
+	}
+	return v.Value, major, nil
 }
 
 // Bundle reads a resource bundle source, "data/misc/supplementalData.txt",

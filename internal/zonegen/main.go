@@ -27,7 +27,6 @@ import (
 	"os"
 	"path/filepath"
 	"sort"
-	"strconv"
 	"strings"
 
 	"github.com/go-quickjs/go-intl/internal/datawrite"
@@ -93,17 +92,9 @@ func run(zipPath, tzDir, seed string) error {
 	// shares with another named in its same.bin.
 	// An ICU before 78 writes an offset of zero as the locale's GMT zero
 	// format, which ICU 78 keeps for reading only.
-	version, err := archive.Bundle("data/misc/icuver.txt")
+	_, major, err := archive.ICUVersion()
 	if err != nil {
 		return err
-	}
-	v := version.Get("ICUVersion")
-	if v == nil {
-		return fmt.Errorf("icuver.txt names no ICUVersion")
-	}
-	major, err := strconv.Atoi(strings.Split(v.Value, ".")[0])
-	if err != nil {
-		return fmt.Errorf("icuver.txt: the ICU version %q", v.Value)
 	}
 	zeroFormat := major < 78
 

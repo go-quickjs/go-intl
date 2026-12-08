@@ -196,6 +196,9 @@ func (c *Locales) MiscText(name string) ([]byte, error) {
 	return c.a.ReadFile("data/misc/" + name + ".txt")
 }
 
+// ICUVersion is the ICU the sources are of (Archive.ICUVersion).
+func (c *Locales) ICUVersion() (string, int, error) { return c.a.ICUVersion() }
+
 // Has reports whether the tree has a bundle of this name.
 func (c *Locales) Has(name string) bool { return c.names[name] }
 
