@@ -256,7 +256,7 @@ build is unchanged by the choice:
 | Build | Embedded | A binary formatting a number |
 |---|---:|---:|
 | default | `data.pack`, 17.7 MiB | 19.9 MiB |
-| `-tags gointl_zstd` | `data.pack.zst`, 7.7 MiB | 10.3 MiB |
+| `-tags gointl_zstd` | `data.pack.zst`, 7.6 MiB | 10.3 MiB |
 | `-tags gointl_zstd_slim` | `data.slim.pack.zst`, 2.6 MiB | 5.2 MiB |
 | `-tags gointl_nodata` | nothing | 2.2 MiB |
 

@@ -11,7 +11,7 @@ Go program on its own.
 Read [DESIGN.md](DESIGN.md) for the architecture and why it is shaped this
 way; it is authoritative. This file is how to work.
 
-Module path: `github.com/go-quickjs/go-intl`. Targets Go 1.24, matching
+Module path: `github.com/go-quickjs/go-intl`. Targets Go 1.25, matching
 go-quickjs, so consuming it never forces a toolchain upgrade.
 
 ## Working rules

@@ -7,7 +7,7 @@
 // Scripts.txt, as regen lays them out, each checked against the checksum
 // SOURCES.md pins. Go's unicode package would answer the same questions in
 // whatever Unicode the toolchain building the program carries -- 15.0 in
-// Go 1.24 -- so a character Unicode added since, a Garay digit, had no
+// Go 1.25 -- so a character Unicode added since, a Garay digit, had no
 // category, and en-u-nu-gara lost the space before a currency.
 //
 // data/properties.bin is an index (blob.Index), read where it lies, of the

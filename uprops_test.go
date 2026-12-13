@@ -6,7 +6,7 @@ import (
 
 // The Unicode properties formatting reads are Unicode 17's, ICU 78.3's,
 // whatever Go built the program. They had been Go's unicode tables, which
-// in Go 1.24 are Unicode 15: a Garay digit, which Unicode 16 added, was no
+// in Go 1.25 are Unicode 15: a Garay digit, which Unicode 16 added, was no
 // digit, and en-u-nu-gara lost the space between "CHF" and the number
 // (ISSUES.md RU-3). Node's answers.
 func TestUnicodePropertiesAreICUs(t *testing.T) {

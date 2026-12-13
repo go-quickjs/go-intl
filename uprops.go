@@ -12,7 +12,7 @@ import (
 // unicodeProps are the Unicode properties formatting reads, in the Unicode
 // ICU carries (data/properties.bin, which propgen writes), rather than Go's
 // unicode tables, whose version is whatever the toolchain building the
-// program has: Go 1.24's has no Garay digit, which Unicode 16 added.
+// program has: Go 1.25's has no Garay digit, which Unicode 16 added.
 type unicodeProps struct {
 	sets map[string]byteRanges
 }
